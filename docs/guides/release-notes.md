@@ -6,6 +6,22 @@ description: |-
 
 # Release Notes
 
+## v1.3.23
+
+### Enhancements
+
+- Adds the `tags` argument (map of string) to `vngcloud_vserver_server`, `vngcloud_vserver_volume`,
+  `vngcloud_vserver_network_interface`, `vngcloud_vserver_vip`, `vngcloud_vserver_network` and
+  `vngcloud_vserver_secgroup`. Tags can be set at creation; later changes to `tags` are applied in
+  place and do not force replacement of the resource. Keys and values must be 3-255 characters of
+  letters, digits and `_ . - /`. Tags are case-insensitive within a project.
+- **Upgrade note:** Terraform manages all user tags. If a resource already has tags added outside
+  Terraform (for example, on the Portal) and its configuration has no `tags`, the next `apply`
+  removes them. Review `terraform plan`, or add `lifecycle { ignore_changes = [tags] }` to keep
+  them. System tags (`vng.*`) are not affected.
+- Reading tags requires the IAM permission `vserver:ListTagByResourceId`; changing tags requires
+  `vserver:UpdateTag`.
+
 ## v1.3.22
 
 ### Enhancements

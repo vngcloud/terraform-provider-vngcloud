@@ -19,6 +19,7 @@ func ResourceSecgroupRule() *schema.Resource {
 	return &schema.Resource{
 		Create: resourceSecgroupRuleCreate,
 		Read:   resourceSecgroupRuleRead,
+		Update: resourceSecgroupRuleUpdate,
 		Delete: resourceSecgroupRuleDelete,
 		Importer: &schema.ResourceImporter{
 			State: func(d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
@@ -77,7 +78,6 @@ func ResourceSecgroupRule() *schema.Resource {
 			"description": {
 				Type:     schema.TypeString,
 				Optional: true,
-				ForceNew: true,
 			},
 		},
 	}
@@ -152,6 +152,26 @@ func resourceSecgroupRuleRead(d *schema.ResourceData, m interface{}) error {
 	d.Set("remote_ip_prefix", secGroupRule.RemoteIpPrefix)
 	d.Set("description", secGroupRule.Description)
 	return nil
+}
+
+// Only description is updatable; every other argument is ForceNew.
+func resourceSecgroupRuleUpdate(d *schema.ResourceData, m interface{}) error {
+	if d.HasChange("description") {
+		cli := m.(*client.Client)
+		req := vserver.UpdateSecurityGroupRuleRequest{Description: d.Get("description").(string)}
+		_, httpResponse, err := cli.VserverClient.SecgroupRuleRestControllerApi.UpdateUsingPUT1(
+			context.TODO(), d.Get("project_id").(string), d.Id(), req, d.Get("security_group_id").(string))
+		// On failure keep the previous description in state: nothing changed on the backend.
+		if httpResponse == nil {
+			d.Partial(true)
+			return fmt.Errorf("error updating security group rule %s: %v", d.Id(), err)
+		}
+		if CheckErrorResponse(httpResponse) {
+			d.Partial(true)
+			return fmt.Errorf("request fail with errMsg : %s", GetResponseBody(httpResponse))
+		}
+	}
+	return resourceSecgroupRuleRead(d, m)
 }
 
 func resourceSecgroupRuleDelete(d *schema.ResourceData, m interface{}) error {

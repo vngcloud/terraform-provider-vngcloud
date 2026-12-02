@@ -62,4 +62,6 @@ type CreateServerRequest struct {
 	IsPoc bool `json:"isPoc,omitempty"`
 	// Zone id
 	ZoneId string `json:"zoneId,omitempty"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }

@@ -78,6 +78,7 @@ func ResourceVolume() *schema.Resource {
 				ForceNew: true,
 				Computed: true,
 			},
+			"tags": tagsSchema(),
 		},
 	}
 }
@@ -105,6 +106,7 @@ func resourceVolumeCreate(d *schema.ResourceData, m interface{}) error {
 		MultiAttach:    d.Get("multi_attach").(bool),
 		IsPoc:          d.Get("is_poc").(bool),
 		ZoneId:         d.Get("zone_id").(string),
+		Tags:           expandTags(d.Get("tags").(map[string]interface{})),
 	}
 	cli := m.(*client.Client)
 	resp, httpResponse, err := cli.VserverClient.VolumeRestControllerApi.CreateVolumeUsingPOST1(context.TODO(), a, projectID)
@@ -159,10 +161,16 @@ func resourceVolumeRead(d *schema.ResourceData, m interface{}) error {
 	d.Set("bootable", volume.Bootable)
 	d.Set("multi_attach", volume.MultiAttach)
 	d.Set("zone_id", resp.Data.Zone.Uuid)
-	return nil
+	return readTags(cli, d, projectID)
 }
 
 func resourceVolumeUpdate(d *schema.ResourceData, m interface{}) error {
+	// Tags first: the resize branch below returns early.
+	if d.HasChange("tags") {
+		if err := updateTags(m.(*client.Client), d, d.Get("project_id").(string), tagResourceTypeVolume); err != nil {
+			return err
+		}
+	}
 	if d.HasChange("size") || d.HasChange("volume_type_id") {
 		projectID := d.Get("project_id").(string)
 		resizeVolume := vserver.ResizeVolumeRequest{

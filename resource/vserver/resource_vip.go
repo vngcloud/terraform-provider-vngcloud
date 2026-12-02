@@ -53,6 +53,7 @@ func ResourceVip() *schema.Resource {
 				Type:     schema.TypeString,
 				Computed: true,
 			},
+			"tags": tagsSchema(),
 		},
 	}
 }
@@ -111,6 +112,10 @@ func resourceVipRead(ctx context.Context, d *schema.ResourceData, m interface{})
 	d.Set("subnet_id", resp.Data.SubnetId)
 	d.Set("vip_address", resp.Data.IpAddress)
 
+	if err := readTags(cli, d, projectId); err != nil {
+		return diag.FromErr(err)
+	}
+
 	log.Printf("Read Virtual Ip Address successfully")
 	return nil
 }
@@ -126,6 +131,7 @@ func resourceVipCreate(ctx context.Context, d *schema.ResourceData, m interface{
 		Name:        d.Get("name").(string),
 		Description: d.Get("description").(string),
 		SubnetId:    d.Get("subnet_id").(string),
+		Tags:        expandTags(d.Get("tags").(map[string]interface{})),
 	}
 
 	dataResp, httpResponse, err := cli.VserverClient.VirtualIpAddressRestControllerV2Api.CreateVirtualIpAddressUsingPOST(ctx, req, projectId)
@@ -175,6 +181,12 @@ func resourceVipUpdate(ctx context.Context, d *schema.ResourceData, m interface{
 	log.Printf("Updating virtual ip address")
 	projectId := d.Get("project_id").(string)
 	vipId := d.Id()
+
+	if d.HasChange("tags") {
+		if err := updateTags(m.(*client.Client), d, projectId, tagResourceTypeVip); err != nil {
+			return diag.FromErr(err)
+		}
+	}
 
 	if d.HasChange("name") || d.HasChange("description") {
 		updateVipReq := vserver.UpdateVirtualIpAddressRequest{

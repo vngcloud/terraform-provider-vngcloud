@@ -14,4 +14,6 @@ type CreateSecurityGroupRequest struct {
 	Description string `json:"description,omitempty"`
 	// Name of the Secgroup
 	Name string `json:"name"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }

@@ -18,6 +18,9 @@ resource "vngcloud_vserver_vip" "vip" {
   name         = "example-vip"
   description  = "Example VIP"
   subnet_id    = "sub-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+  tags = {
+    env = "prod"
+  }
 }
 
 ```
@@ -30,6 +33,16 @@ The following arguments are supported:
 * `name` - (String, Required) The name of the Virtual IP Address.
 * `description` -  (String, Optional) Description of the Virtual IP Address.
 * `subnet_id` - (String, Required) ID of the subnet where the Virtual IP Address will be associated.
+* `tags` - (Map of String, Optional) User tags of the Virtual IP Address. See [Tags](#tags).
+
+## Tags
+
+- Key and value must each be 3-255 characters of letters, digits, `_`, `.`, `-`, `/`.
+- Tag keys and values are case-insensitive within a project: if `env=prod` already exists, `env=Prod` reuses it and the stored spelling stays `prod`. Terraform treats values differing only by case as equal, and rejects keys differing only by case in the same map.
+- The number of tags per resource is limited by the project quota (default 10).
+- Terraform manages all user tags: tags added outside Terraform (for example on the Portal) are removed on the next `apply` unless declared in `tags`. To keep them, use `lifecycle { ignore_changes = [tags] }`.
+- System tags set by VNG Cloud (keys starting with `vng.`) are not shown in state and are never changed. Avoid user keys starting with `vng.`.
+- Tags containing `.` or `/` can be viewed and deleted on the Portal but not edited there.
 
 ## Attributes Reference
 
@@ -52,10 +65,13 @@ $ terraform import vngcloud_vserver_vip.vip pro-26151c78-0470-4b4c-88a1-6ec41ef2
 In order to **create Virtual Ip Address**, user must have been granted permissions below:
 - CreateVirtualIpAddress
 - GetVirtualIpAddress
+- ListTagByResourceId
 
 ### Update
 In order to **update Virtual Ip Address**, user must have been granted permissions below:
 - UpdateVirtualIpAddress
+- UpdateTag
+- ListTagByResourceId
 
 ### Delete
 In order to **delete Virtual Ip Address**, user must have been granted permissions below:

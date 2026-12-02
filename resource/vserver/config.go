@@ -7,6 +7,8 @@ var (
 	networkCreated           = []string{"ACTIVE"}
 	networkDeleting          = []string{"DELETING"}
 	networkDeleted           = []string{"DELETED"}
+	networkInterfaceCreating = []string{"CREATING", "CREATING-BILLING"}
+	networkInterfaceCreated  = []string{"ACTIVE"}
 	secgroupCreating         = []string{"CREATING"}
 	secgroupCreated          = []string{"ACTIVE"}
 	serverCreating           = []string{"CREATING", "CREATING-BILLING"}

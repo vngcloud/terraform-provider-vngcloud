@@ -27,4 +27,6 @@ type CreateVolumeRequest struct {
 	IsPoc bool `json:"isPoc,omitempty"`
 	// Id of zone
 	ZoneId string `json:"zoneId,omitempty"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }

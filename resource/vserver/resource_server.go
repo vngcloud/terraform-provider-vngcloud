@@ -175,6 +175,7 @@ func ResourceServer() *schema.Resource {
 				ForceNew: true,
 				Computed: true,
 			},
+			"tags": tagsSchema(),
 		},
 	}
 }
@@ -240,6 +241,7 @@ func resourceServerCreate(d *schema.ResourceData, m interface{}) error {
 		HostGroupId:            d.Get("host_group_id").(string),
 		IsPoc:                  d.Get("is_poc").(bool),
 		ZoneId:                 d.Get("zone_id").(string),
+		Tags:                   expandTags(d.Get("tags").(map[string]interface{})),
 	}
 	cli := m.(*client.Client)
 	resp, httpResponse, err := cli.VserverClient.ServerRestControllerApi.CreateServerUsingPOST1(context.TODO(), server, projectID)
@@ -356,7 +358,7 @@ func resourceServerRead(d *schema.ResourceData, m interface{}) error {
 	if !CheckListStringEqual(securityGroupRequest, securityGroupServer) {
 		d.Set("security_group", securityGroupServer)
 	}
-	return nil
+	return readTags(cli, d, projectID)
 }
 
 func resourceServerImport(ctx context.Context, d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
@@ -402,6 +404,12 @@ func resourceServerReadForImport(d *schema.ResourceData, volumeResp vserver.Data
 }
 
 func resourceServerUpdate(d *schema.ResourceData, m interface{}) error {
+	// Tags first: every branch below returns early.
+	if d.HasChange("tags") {
+		if err := updateTags(m.(*client.Client), d, d.Get("project_id").(string), tagResourceTypeServer); err != nil {
+			return err
+		}
+	}
 	if d.HasChange("flavor_id") || d.HasChange("host_group_id") {
 		return resourceServerResize(d, m)
 	}

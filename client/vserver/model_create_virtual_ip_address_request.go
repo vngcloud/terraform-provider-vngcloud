@@ -16,4 +16,6 @@ type CreateVirtualIpAddressRequest struct {
 	Name string `json:"name"`
 	// Id of the subnet
 	SubnetId string `json:"subnetId"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }
