@@ -87,6 +87,8 @@ type APIClient struct {
 
 	SubnetRestControllerApi *SubnetRestControllerV2ApiService
 
+	TagRestControllerV2Api *TagRestControllerV2ApiService
+
 	UserImageRestControllerV2Api *UserImageRestControllerV2ApiService
 
 	VirtualIpAddressRestControllerV2Api *VirtualIpAddressRestControllerV2ApiService
@@ -142,6 +144,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ServerRestControllerApi = (*ServerRestControllerV2ApiService)(&c.common)
 	c.SshKeyRestControllerApi = (*SshKeyRestControllerV2ApiService)(&c.common)
 	c.SubnetRestControllerApi = (*SubnetRestControllerV2ApiService)(&c.common)
+	c.TagRestControllerV2Api = (*TagRestControllerV2ApiService)(&c.common)
 	c.VolumeRestControllerApi = (*VolumeRestControllerV2ApiService)(&c.common)
 	c.VolumeTypeRestControllerApi = (*VolumeTypeRestControllerApiService)(&c.common)
 	c.VolumeTypeZoneRestControllerApi = (*VolumeTypeZoneRestControllerApiService)(&c.common)

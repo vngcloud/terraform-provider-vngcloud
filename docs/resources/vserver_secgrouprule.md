@@ -37,7 +37,7 @@ The following arguments are supported:
 - **protocol** (String, Required) The protocol to match.
 - **remote_ip_prefix** (String, Required) The CIDR of source/target to match. This must be a valid network mask.
 - **security_group_id** (String, Required) ID of Security Group that rules are attached.
-- **description** (String, Optional) A friendly description of Security Group Rule.
+- **description** (String, Optional) A friendly description of Security Group Rule. Changing it updates the rule in place; changing any other argument recreates the rule.
 
 ## Attributes Reference
 

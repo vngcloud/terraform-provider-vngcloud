@@ -61,6 +61,7 @@ func ResourceNetwork() *schema.Resource {
 				ForceNew: true,
 				Computed: true,
 			},
+			"tags": tagsSchema(),
 		},
 	}
 }
@@ -84,6 +85,7 @@ func resourceNetworkCreate(d *schema.ResourceData, m interface{}) error {
 		Name:   d.Get("name").(string),
 		Cidr:   d.Get("cidr").(string),
 		ZoneId: d.Get("zone_id").(string),
+		Tags:   expandTags(d.Get("tags").(map[string]interface{})),
 	}
 	cli := m.(*client.Client)
 	resp, httpResponse, err := cli.VserverClient.NetworkRestControllerApi.CreateNetworkUsingPOST1(context.TODO(), network, projectID)
@@ -136,13 +138,18 @@ func resourceNetworkRead(d *schema.ResourceData, m interface{}) error {
 	if _, ok := d.GetOk("zone_id"); !ok {
 		d.Set("zone_id", network.Zone.Uuid)
 	}
-	return nil
+	return readTags(cli, d, projectID)
 }
 
 func resourceNetworkUpdate(d *schema.ResourceData, m interface{}) error {
 	projectID := d.Get("project_id").(string)
 	networkID := d.Id()
 	cli := m.(*client.Client)
+	if d.HasChange("tags") {
+		if err := updateTags(cli, d, projectID, tagResourceTypeNetwork); err != nil {
+			return err
+		}
+	}
 	if d.HasChange("name") {
 		networkUpdate := vserver.UpdateNetworkRequest{
 			Name: d.Get("name").(string),
@@ -157,9 +164,8 @@ func resourceNetworkUpdate(d *schema.ResourceData, m interface{}) error {
 		log.Printf("-------------------------------------\n")
 		log.Printf("%s\n", string(respJSON))
 		log.Printf("-------------------------------------\n")
-		return resourceNetworkRead(d, m)
 	}
-	return nil
+	return resourceNetworkRead(d, m)
 }
 
 func resourceNetworkDelete(d *schema.ResourceData, m interface{}) error {

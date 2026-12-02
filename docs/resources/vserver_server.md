@@ -27,6 +27,9 @@ resource "vngcloud_vserver_server" "server"{
     security_group = ["secg-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]
     subnet_id = "sub-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
     zone_id = "HCM03-1A"
+    tags = {
+        env = "prod"
+    }
 }
 ```
 
@@ -59,7 +62,19 @@ The following arguments are supported:
 - **user_data_base64_encode** (Boolean, Optional) Can be used instead of user_data to pass base64-encoded binary data directly. Use this instead of user_data whenever the value is not a valid UTF-8 string.
 - **is_poc** (Boolean, Optional) Is Poc Resource.
 - **zone_id** (String, Optional) ID of Zone. If not specified, the default zone will be used
-  
+- **tags** (Map of String, Optional) User tags of Server. See [Tags](#tags).
+
+## Tags
+
+- Key and value must each be 3-255 characters of letters, digits, `_`, `.`, `-`, `/`.
+- Tag keys and values are case-insensitive within a project: if `env=prod` already exists, `env=Prod` reuses it and the stored spelling stays `prod`. Terraform treats values differing only by case as equal, and rejects keys differing only by case in the same map.
+- The number of tags per resource is limited by the project quota (default 10).
+- Terraform manages all user tags: tags added outside Terraform (for example on the Portal) are removed on the next `apply` unless declared in `tags`. To keep them, use `lifecycle { ignore_changes = [tags] }`.
+- System tags set by VNG Cloud (`vng.createdBy`, `vng.vpcId`, `vng.zone`, `vng.region`) are not shown in state and are never changed. Avoid user keys starting with `vng.`.
+- The boot volume receives the server tags only at creation. Changing server tags later does not update the boot volume.
+- Tags containing `.` or `/` can be viewed and deleted on the Portal but not edited there.
+- Required IAM permissions: `vserver:ListTagByResourceId` to read tags, `vserver:UpdateTag` to change them.
+
 ## Attributes Reference
 
 In addition to all arguments above, the following attributes are exported:

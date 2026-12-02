@@ -15,4 +15,6 @@ type CreateNetworkInterfaceRequest struct {
 	Name string `json:"name"`
 	// Zone Id of network interface
 	ZoneId string `json:"zoneId,omitempty"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }

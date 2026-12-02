@@ -21,6 +21,9 @@ resource "vngcloud_vserver_volume" "volume" {
     project_id = "pro-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
     multi_attach = false
     zone_id = "HCM03-1A"
+    tags = {
+        env = "prod"
+    }
 }
 ```
 
@@ -36,6 +39,17 @@ The following arguments are supported:
 - **multi_attach** (Boolean, Optional) Specifies whether to enable Volume Multi-Attach.
 - **is_poc** (Boolean, Optional) Is Poc Resource.
 - **zone_id** (String, Optional) ID of Zone. If not specified, the default zone will be used
+- **tags** (Map of String, Optional) User tags of Volume. See [Tags](#tags).
+
+## Tags
+
+- Key and value must each be 3-255 characters of letters, digits, `_`, `.`, `-`, `/`.
+- Tag keys and values are case-insensitive within a project: if `env=prod` already exists, `env=Prod` reuses it and the stored spelling stays `prod`. Terraform treats values differing only by case as equal, and rejects keys differing only by case in the same map.
+- The number of tags per resource is limited by the project quota (default 10).
+- Terraform manages all user tags: tags added outside Terraform (for example on the Portal) are removed on the next `apply` unless declared in `tags`. To keep them, use `lifecycle { ignore_changes = [tags] }`.
+- System tags set by VNG Cloud (keys starting with `vng.`, e.g. `vng.serverId` while attached) are not shown in state and are never changed. Avoid user keys starting with `vng.`.
+- Tags containing `.` or `/` can be viewed and deleted on the Portal but not edited there.
+- Required IAM permissions: `vserver:ListTagByResourceId` to read tags, `vserver:UpdateTag` to change them.
 
 ## Attributes Reference
 

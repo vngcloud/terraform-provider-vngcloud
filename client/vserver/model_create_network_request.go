@@ -17,4 +17,6 @@ type CreateNetworkRequest struct {
 	Name string `json:"name"`
 	// Zone id
 	ZoneId string `json:"zoneId,omitempty"`
+	// Tags of the resource
+	Tags []TagRequest `json:"tags,omitempty"`
 }

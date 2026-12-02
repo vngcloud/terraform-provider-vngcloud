@@ -48,6 +48,7 @@ func ResourceSecgroup() *schema.Resource {
 				Type:     schema.TypeString,
 				Optional: true,
 			},
+			"tags": tagsSchema(),
 		},
 	}
 }
@@ -70,6 +71,7 @@ func resourceSecgroupCreate(d *schema.ResourceData, m interface{}) error {
 	secgroup := vserver.CreateSecurityGroupRequest{
 		Name:        d.Get("name").(string),
 		Description: d.Get("description").(string),
+		Tags:        expandTags(d.Get("tags").(map[string]interface{})),
 	}
 	cli := m.(*client.Client)
 	resp, httpResponse, err := cli.VserverClient.SecgroupRestControllerApi.CreateSecgroupUsingPOST1(context.TODO(), secgroup, projectID)
@@ -119,12 +121,17 @@ func resourceSecgroupRead(d *schema.ResourceData, m interface{}) error {
 	secgroup := resp.Data
 	d.Set("name", secgroup.Name)
 	d.Set("description", secgroup.Description)
-	return nil
+	return readTags(cli, d, projectID)
 }
 
 func resourceSecgroupUpdate(d *schema.ResourceData, m interface{}) error {
 	projectID := d.Get("project_id").(string)
 	secgroupID := d.Id()
+	if d.HasChange("tags") {
+		if err := updateTags(m.(*client.Client), d, projectID, tagResourceTypeSecgroup); err != nil {
+			return err
+		}
+	}
 	if d.HasChange("name") || d.HasChange("description") {
 		secgroupUpdate := vserver.EditSecurityGroupRequest{
 			Name:        d.Get("name").(string),
