@@ -6,6 +6,21 @@ description: |-
 
 # Release Notes
 
+## v1.3.25
+
+### Enhancements
+
+- `network_type` on `vngcloud_vks_cluster` now defaults to `CILIUM_OVERLAY` for new clusters
+  (previously `TIGERA`). `TIGERA` is no longer available for new clusters: `terraform plan` reports
+  an error if you create one with it. Use `CILIUM_OVERLAY` or `CILIUM_NATIVE_ROUTING`.
+- Existing `TIGERA` clusters are unaffected and show no plan diff, whether or not `network_type` is
+  set in the configuration.
+- **Upgrade note:** earlier provider versions still request `TIGERA` when `network_type` is omitted,
+  and the VKS API will stop accepting it for new clusters. Upgrade to this version, or set
+  `network_type` explicitly. If you change an argument that forces an existing `TIGERA` cluster to be
+  recreated, the new cluster must use a Cilium network type.
+  See [vks_cluster](https://registry.terraform.io/providers/vngcloud/vngcloud/latest/docs/resources/vks_cluster#network_type).
+
 ## v1.3.23
 
 ### Enhancements
