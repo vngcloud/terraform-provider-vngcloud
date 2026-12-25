@@ -105,10 +105,11 @@ func ResourceCluster() *schema.Resource {
 					return true, nil
 				},
 			},
+			// No Default: with ForceNew, changing it would replace clusters that omit the field.
 			"network_type": {
 				Type:     schema.TypeString,
 				Optional: true,
-				Default:  "TIGERA",
+				Computed: true,
 				ForceNew: true,
 			},
 			"vpc_id": {
@@ -349,8 +350,38 @@ func resourceClusterStateRefreshFunc(cli *client.Client, clusterID string) resou
 		return cluster, cluster.Status, nil
 	}
 }
+
+const defaultNetworkType = "CILIUM_OVERLAY"
+
+// Network types accepted for new clusters; existing clusters may still run a retired one.
+var creatableNetworkTypes = []string{"CILIUM_OVERLAY", "CILIUM_NATIVE_ROUTING"}
+
+func applyDefaultNetworkType(d *schema.ResourceData) error {
+	if _, ok := d.GetOk("network_type"); ok {
+		return nil
+	}
+	return d.Set("network_type", defaultNetworkType)
+}
+
+func validateNetworkTypeForCreate(networkType string) error {
+	if networkType == "" { // omitted, or not known until apply
+		return nil
+	}
+	for _, allowed := range creatableNetworkTypes {
+		if networkType == allowed {
+			return nil
+		}
+	}
+	return fmt.Errorf("network_type %q is not available for new clusters, use one of: %s",
+		networkType, strings.Join(creatableNetworkTypes, ", "))
+}
+
 func resourceClusterCreate(d *schema.ResourceData, m interface{}) error {
 	cli := m.(*client.Client)
+
+	if err := applyDefaultNetworkType(d); err != nil {
+		return err
+	}
 
 	_, hasVersion := d.GetOk("version")
 	versionKey := ""
@@ -1228,6 +1259,12 @@ func taintDtoSlicesEqualPositionally(a, b []vks.NodeGroupTaintDto) bool {
 // ever relaxed, this index-based pairing would need to switch to matching by a stable identity
 // (e.g. node_group_id) instead.
 func resourceClusterCustomizeDiff(ctx context.Context, d *schema.ResourceDiff, m interface{}) error {
+	if d.Id() == "" {
+		if err := validateNetworkTypeForCreate(d.Get("network_type").(string)); err != nil {
+			return err
+		}
+	}
+
 	oldRaw, newRaw := d.GetChange("node_group")
 	oldNodeGroups, _ := oldRaw.([]interface{})
 	newNodeGroups, _ := newRaw.([]interface{})

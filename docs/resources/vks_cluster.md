@@ -64,12 +64,12 @@ resource "vngcloud_vks_cluster" "primary" {
 * `enable_private_cluster` - (Optional) Enables the private cluster feature,
   creating a private endpoint on the cluster. The VKS public clusters refer to a type of Kubernetes cluster configuration where the Kubernetes API server endpoint is publicly accessible over the internet. In an VKS public cluster, the API server endpoint is not restricted to private access within a VPC (Virtual Private Cloud) and can be accessed over the public internet. The VKS private clusters are configured to have private access to the Kubernetes API server endpoint. This means that the API server endpoint is only accessible from within a specific Virtual Private Cloud (VPC) and is not exposed to the public internet. Private clusters provide enhanced security by restricting access to the Kubernetes API to resources within the VPC. At this time, the default value of this field is false and we only offer Public Cluster mode. The default value is "false".
 * `enable_service_endpoint` - (Optional) Enables the creation and use of private service endpoints within your cluster.
-* `network_type` - (Optional) The type of network for the cluster. The default value is `TIGERA`. You can choose one in many options including `TIGERA`, `CILIUM_OVERLAY`, `CILIUM_NATIVE_ROUTING`.
+* `network_type` - (Optional) The type of network for the cluster. New clusters accept `CILIUM_OVERLAY` or `CILIUM_NATIVE_ROUTING`, and default to `CILIUM_OVERLAY`. `TIGERA` is no longer available for new clusters; existing `TIGERA` clusters are not affected, whether or not this field is set.
 * `vpc_id` - (Required) The VPC ID for the cluster. You need to create a VPC on vServer and enter the VPC's ID in this field.
 * `az_strategy` (Optional) Availability zone strategy: `"SINGLE"` or `"MULTI"`. Default is `"SINGLE"`. **Currently only available in HCM zone.**
 * `subnet_id` - (Optional) The subnet ID for the cluster. You need create a Subnet on vServer and put the Subnet's ID on this field. **Required if `az_strategy` is `"SINGLE"`**.
 * `list_subnet_ids` (Optional) List of subnet IDs, **required if `az_strategy` is `"MULTI"`**. **Currently only available in HCM zone.**
-* `cidr` -  (Required) Specifies the CIDR block for the cluster using `TIGERA` or `CILIUM_OVERLAY` network. You can enter a private IP CIDR from the following options: 10.0.0.0 - 10.255.0.0, 172.16.0.0 - 172.24.0.0, or 192.168.0.0. The default value is "172.16.0.0/16".
+* `cidr` -  (Required) Specifies the CIDR block for the cluster using `CILIUM_OVERLAY` network. You can enter a private IP CIDR from the following options: 10.0.0.0 - 10.255.0.0, 172.16.0.0 - 172.24.0.0, or 192.168.0.0. The default value is "172.16.0.0/16".
 * `secondary_subnets` - (Optional, Computed) Secondary subnets used in Cilium's VPC Native Routing mode (`CILIUM_NATIVE_ROUTING`). **The backend now auto-selects this from the cluster's primary subnet — any value you set here is ignored, and the selected CIDR is exported back into state.** It is effectively read-only; you no longer choose it. If the primary subnet has no eligible secondary subnet (none with a netmask ≤ `node_netmask_size`, or all already used by your other clusters/node groups), the create request fails with a `400` from the API.
 * `node_netmask_size` - (Optional) Specifies the node CIDR mask size used in Cilium's VPC Native Routing mode. The default value is 25. You can enter a number from the following options: 24, 25, 26.
 * `enabled_load_balancer_plugin` - (Optional) Enables/ Disable the attachment of load balancers (both network and application) via Kubernetes YAML. The default value is "true".
@@ -223,7 +223,7 @@ resource "vngcloud_vks_cluster" "primary" {
   version = "1.29.1-vks.1724605200"
   cidr      = "172.16.0.0/16"
   enable_private_cluster = false
-  network_type = "TIGERA"
+  network_type = "CILIUM_OVERLAY"
   vpc_id    = "net-70ef12d4-d619-43fc-88f0-1c1511683123"
   az_strategy = "SINGLE"
   subnet_id = "sub-0725ef54-a32e-404c-96f2-34745239c123"
